@@ -8,7 +8,7 @@ import { apiClient, ApiError } from "../../../lib/api/client";
 import { getUser, isAuthenticated } from "../../../lib/auth";
 import { Legislation } from "../../../lib/types";
 import { DocumentType } from "../../../lib/config/legislationFields";
-import { PDP_PILLAR_GROUPS, SB_COMMITTEES, SB_MEMBERS } from "../../../lib/config/sbOptions";
+import { BARANGAY_OPTIONS, PDP_PILLAR_GROUPS, SB_COMMITTEES, SB_MEMBERS } from "../../../lib/config/sbOptions";
 
 const TYPE_OPTIONS: { label: string; type: DocumentType | null }[] = [
   { label: "Ordinance", type: DocumentType.ORDINANCE },
@@ -103,6 +103,7 @@ function UploadDocumentInner() {
     coAuthors: "",
     committee: "",
     pdpPillar: "",
+    barangay: "",
     classification: "",
     sessionType: SESSION_TYPES[0],
     sessionNo: "",
@@ -173,6 +174,7 @@ function UploadDocumentInner() {
     if (form.committee) payload.committee = form.committee;
     if (isOrdinance && form.proponent) payload.proponent = form.proponent;
     if (isOrdinance && form.pdpPillar) payload.pdpPillar = form.pdpPillar;
+    if (isOrdinance && form.barangay) payload.barangay = form.barangay;
     for (const d of DATE_FIELDS[docType]) {
       if (form[d.field]) payload[d.field] = form[d.field];
     }
@@ -343,6 +345,17 @@ function UploadDocumentInner() {
                             <option key={p}>{p}</option>
                           ))}
                         </optgroup>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                {isOrdinance && (
+                  <div>
+                    <label className="field-label">Barangay covered</label>
+                    <select value={form.barangay} onChange={(e) => update("barangay", e.target.value)} className="field-input">
+                      <option value="">Select barangay...</option>
+                      {BARANGAY_OPTIONS.map((b) => (
+                        <option key={b}>{b}</option>
                       ))}
                     </select>
                   </div>

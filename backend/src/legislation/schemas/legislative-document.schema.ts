@@ -76,6 +76,10 @@ export class LegislativeDocument extends Document {
   @Prop({ type: String, default: null, index: true })
   pdpPillar: string | null;
 
+  // Barangay the ordinance covers, or "Municipal-wide"; null on records encoded before this field.
+  @Prop({ type: String, default: null, index: true })
+  barangay: string | null;
+
   @Prop({ type: String, default: null })
   spResolutionNumber: string | null;
 

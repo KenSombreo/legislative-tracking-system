@@ -29,6 +29,12 @@ export class ReportsController {
     return this.service.byClassification();
   }
 
+  // Share of ordinances for development (tagged with a PDP pillar), municipality-wide and per barangay.
+  @Get('development')
+  development(@Query('year') year?: string) {
+    return this.service.development(year ? parseInt(year, 10) || undefined : undefined);
+  }
+
   // Quarterly (quarter=1-4) or annual (no quarter) report.
   @Get('period')
   period(@Query('year') year: string, @Query('quarter') quarter?: string) {

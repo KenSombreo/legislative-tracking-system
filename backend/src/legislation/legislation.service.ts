@@ -30,6 +30,7 @@ export const PUBLIC_FIELDS = [
   'proponent',
   'committee',
   'pdpPillar',
+  'barangay',
   'spResolutionNumber',
   'sector',
   'onlineLink',

@@ -126,3 +126,45 @@ export const PDP_PILLAR_GROUPS = PDP_PILLAR_TREE.flatMap((p) =>
 );
 
 export const PDP_PILLARS = PDP_PILLAR_GROUPS.flatMap((g) => g.options);
+
+// Pillar headings, in order, for reports.
+export const PDP_PILLAR_NAMES = PDP_PILLAR_TREE.map((p) => p.pillar);
+
+// The pillar an ordinance's PDP item belongs to; an item no longer in the list is reported as is.
+export function pdpPillarOf(item: string): string {
+  const found = PDP_PILLAR_TREE.find((p) => p.pillar === item || p.areas.some((a) => a.items.includes(item)));
+  return found ? found.pillar : item;
+}
+
+// The 24 barangays of Liloan, Southern Leyte.
+export const BARANGAYS = [
+  "Amaga",
+  "Anilao",
+  "Bahay",
+  "Cagbungalon",
+  "Cali-an",
+  "Caligangan",
+  "Candayuman",
+  "Catig/Caritas Village",
+  "Estela",
+  "Fatima",
+  "Gud-an",
+  "Guintoylan",
+  "Himay-angan",
+  "Ilag",
+  "Magaupas",
+  "Malangsa",
+  "Molopolo",
+  "Pandan",
+  "Poblacion",
+  "Pres. Quezon (Maugoc)",
+  "President Roxas (Nailong)",
+  "San Isidro",
+  "San Roque",
+  "Tabugon",
+];
+
+// Chosen for an ordinance that applies to the whole municipality rather than one barangay.
+export const MUNICIPAL_WIDE = "Municipal-wide";
+
+export const BARANGAY_OPTIONS = [MUNICIPAL_WIDE, ...BARANGAYS];

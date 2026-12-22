@@ -8,6 +8,7 @@ import { hasRole } from "../../lib/auth";
 import { CalendarEvent, Legislation, PaginatedResponse, ReportSummary } from "../../lib/types";
 import EventDateBlock, { EVENT_TYPE_LABELS } from "../../components/calendar/EventDateBlock";
 import { formatTime } from "../../components/ui/Records";
+import { BARANGAYS } from "../../lib/config/sbOptions";
 import {
   STAGES,
   stageIndex,
@@ -58,6 +59,55 @@ function ProgressBar({ status }: { status: string | null }) {
   );
 }
 
+interface DevelopmentSummary {
+  total: number;
+  development: number;
+  byBarangay: { barangay: string | null; total: number; development: number }[];
+}
+
+// Share of ordinances tagged with a PDP pillar, and the barangays with the most of them.
+function DevelopmentCard({ d }: { d: DevelopmentSummary | null }) {
+  const share = d && d.total ? (d.development / d.total) * 100 : null;
+  const top = (d?.byBarangay || [])
+    .filter((b) => b.barangay && BARANGAYS.includes(b.barangay) && b.development > 0)
+    .sort((a, b) => b.development - a.development)
+    .slice(0, 5);
+  const max = Math.max(1, ...top.map((b) => b.development));
+  return (
+    <section className="card p-4">
+      <h3 className="text-sm font-semibold text-navy-900">Ordinances for development</h3>
+      <p className="mt-2 font-serif text-3xl font-semibold text-sb-800">{share === null ? "—" : `${share.toFixed(1)}%`}</p>
+      <p className="text-[11px] text-gray-500">
+        {d ? `${d.development} of ${d.total} ordinances in Liloan have a PDP pillar` : "Loading…"}
+      </p>
+      <div className="mt-2 h-1.5 rounded-full bg-gray-100">
+        <div className="h-1.5 rounded-full bg-sb-700" style={{ width: `${share ?? 0}%` }} />
+      </div>
+      {top.length > 0 && (
+        <>
+          <p className="mt-4 text-[10px] font-semibold uppercase tracking-wide text-gray-500">Top barangays</p>
+          <ul className="mt-2 space-y-2">
+            {top.map((b) => (
+              <li key={b.barangay}>
+                <div className="flex justify-between text-[11px] text-navy-900">
+                  <span>{b.barangay}</span>
+                  <span className="font-semibold">{b.development}</span>
+                </div>
+                <div className="mt-1 h-1.5 rounded-full bg-gray-100">
+                  <div className="h-1.5 rounded-full bg-sb-600" style={{ width: `${(b.development / max) * 100}%` }} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <Link href="/development-report" className="mt-3 inline-block text-[11px] text-navy-900 underline">
+        Open full report by barangay →
+      </Link>
+    </section>
+  );
+}
+
 export default function DashboardPage() {
   const [summary, setSummary] = useState<ReportSummary | null>(null);
   const [items, setItems] = useState<Legislation[]>([]);
@@ -66,10 +116,18 @@ export default function DashboardPage() {
   const [pending, setPending] = useState<Legislation[]>([]);
   const [pendingTotal, setPendingTotal] = useState(0);
   const [events, setEvents] = useState<CalendarEvent[]>([]);
+  const [development, setDevelopment] = useState<DevelopmentSummary | null>(null);
   const [tab, setTab] = useState<Tab>("ALL");
   const [loading, setLoading] = useState(true);
   const canUpload = hasRole("ADMIN", "STAFF");
   const isAdmin = hasRole("ADMIN");
+
+  useEffect(() => {
+    apiClient
+      .get<DevelopmentSummary>("/reports/development")
+      .then(setDevelopment)
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     (async () => {
@@ -317,6 +375,8 @@ export default function DashboardPage() {
                 )}
               </section>
             )}
+
+            <DevelopmentCard d={development} />
 
             <section className="card p-4">
               <h3 className="mb-3 text-sm font-semibold text-navy-900">Upcoming sessions &amp; hearings</h3>

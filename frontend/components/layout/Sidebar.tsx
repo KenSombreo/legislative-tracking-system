@@ -19,6 +19,7 @@ const MAIN_NAV = [
   { href: "/calendar", label: "Session calendar" },
   { href: "/members", label: "SB members" },
   { href: "/reports", label: "Reports" },
+  { href: "/development-report", label: "Development report" },
 ];
 
 const ADMIN_NAV = [

@@ -42,6 +42,7 @@ export type PublicLegislation = Pick<
   | "proponent"
   | "committee"
   | "pdpPillar"
+  | "barangay"
   | "spResolutionNumber"
   | "sector"
   | "onlineLink"
@@ -98,6 +99,7 @@ export interface Legislation {
   proponent?: string | null;
   committee?: string | null;
   pdpPillar?: string | null;
+  barangay?: string | null;
   spResolutionNumber: string | null;
   sector: string | null;
   onlineLink: string | null;

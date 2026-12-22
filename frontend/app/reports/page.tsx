@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
-import { FileSpreadsheet, Printer } from "lucide-react";
+import Link from "next/link";
+import { FileSpreadsheet, PieChart, Printer } from "lucide-react";
 import ProtectedShell from "../../components/layout/ProtectedShell";
+import { ReportHeader, Signatories } from "../../components/reports/ReportParts";
 import StatCard from "../../components/dashboard/StatCard";
 import { apiClient, ApiError } from "../../lib/api/client";
 import { ActivityDoc, ReportSummary } from "../../lib/types";
@@ -140,6 +141,12 @@ export default function ReportsPage() {
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3 print:hidden">
         <h1 className="text-xl font-bold text-navy-900">Reports</h1>
         <div className="flex flex-wrap items-end gap-2">
+          <Link
+            href="/development-report"
+            className="flex items-center gap-1.5 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-navy-900 hover:bg-gray-50"
+          >
+            <PieChart className="h-4 w-4" /> Development report
+          </Link>
           <label className="text-xs text-gray-600">
             Report
             <select value={kind} onChange={(e) => setKind(e.target.value as ReportKind)} className="field-input mt-1 w-auto">
@@ -218,26 +225,6 @@ export default function ReportsPage() {
         </div>
       </section>
     </ProtectedShell>
-  );
-}
-
-function ReportHeader({ title, period }: { title: string; period: string }) {
-  return (
-    <header className="mb-6 text-center">
-      <div className="flex items-center justify-center gap-4 sm:gap-8">
-        <Image src="/logo.png" alt="Seal of the Sangguniang Bayan, Liloan, Southern Leyte" width={88} height={88} className="h-20 w-20 shrink-0" priority />
-        <div className="min-w-0">
-          <p className="text-xs">Republic of the Philippines</p>
-          <p className="text-xs">Province of Southern Leyte</p>
-          <p className="text-xs">Municipality of Liloan</p>
-          <p className="mt-1 font-serif text-base font-semibold">OFFICE OF THE SANGGUNIANG BAYAN</p>
-        </div>
-        <Image src="/bagong-pilipinas.png" alt="Bagong Pilipinas" width={86} height={80} className="h-20 w-auto shrink-0" priority />
-      </div>
-      <div className="mt-3 border-b-2 border-emerald-800" />
-      <h2 className="mt-4 font-serif text-xl font-bold uppercase">{title}</h2>
-      <p className="text-sm">{period}</p>
-    </header>
   );
 }
 
@@ -453,23 +440,6 @@ function Legislative({ r }: { r: PeriodReport }) {
         />
       </Section>
     </>
-  );
-}
-
-function Signatories() {
-  return (
-    <div className="mt-12 grid grid-cols-2 gap-12 break-inside-avoid text-sm">
-      {[
-        ["Prepared by:", "Secretary to the Sangguniang Bayan"],
-        ["Noted by:", "Municipal Vice Mayor / Presiding Officer"],
-      ].map(([label, role]) => (
-        <div key={label}>
-          <p>{label}</p>
-          <div className="mt-10 border-b border-gray-800" />
-          <p className="mt-1 text-xs">{role}</p>
-        </div>
-      ))}
-    </div>
   );
 }
 

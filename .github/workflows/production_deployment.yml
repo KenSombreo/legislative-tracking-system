@@ -1,11 +1,11 @@
 name: production_deployment
 
-# Deploy by pushing a tag, e.g.:
-#   git tag v1.0.0-production && git push origin v1.0.0-production
+# Deploys automatically on every push to main.
 on:
   push:
-    tags:
-      - v**-production
+    branches:
+      - main
+  workflow_dispatch:
 
 concurrency:
   group: production_deployment
@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NAMESPACE: ${{ secrets.DOCKER_HUB_NAMESPACE_PRODUCTION }}
-      TAG: ${{ github.ref_name }}
+      TAG: main-${{ github.sha }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4

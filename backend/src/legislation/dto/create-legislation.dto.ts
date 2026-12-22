@@ -64,6 +64,10 @@ export class CreateLegislationDto {
 
   @IsString()
   @IsOptional()
+  barangay?: string;
+
+  @IsString()
+  @IsOptional()
   spResolutionNumber?: string;
 
   @IsString()

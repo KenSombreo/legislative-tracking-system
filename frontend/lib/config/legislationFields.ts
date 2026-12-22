@@ -1,4 +1,4 @@
-import { PDP_PILLAR_GROUPS, PDP_PILLARS, SB_COMMITTEES, SB_MEMBERS } from "./sbOptions";
+import { BARANGAY_OPTIONS, PDP_PILLAR_GROUPS, PDP_PILLARS, SB_COMMITTEES, SB_MEMBERS } from "./sbOptions";
 
 export enum DocumentType {
   ORDINANCE = "ORDINANCE",
@@ -32,6 +32,7 @@ export const LEGISLATION_FIELD_RULES: Record<DocumentType, FieldRule[]> = {
     { field: "proponent", label: "Proponent", type: "select", required: true, options: SB_MEMBERS },
     { field: "committee", label: "Committee Referred", type: "select", required: false, options: SB_COMMITTEES },
     { field: "pdpPillar", label: "PDP Pillar", type: "select", required: false, options: PDP_PILLARS, optionGroups: PDP_PILLAR_GROUPS },
+    { field: "barangay", label: "Barangay Covered", type: "select", required: false, options: BARANGAY_OPTIONS },
     { field: "dateEnactedApprovedBySP", label: "Date Enacted/Approved by SP", type: "date", required: false },
     { field: "spResolutionNumber", label: "SP Resolution Number", type: "text", required: false },
     { field: "status", label: "Status", type: "select", required: true },

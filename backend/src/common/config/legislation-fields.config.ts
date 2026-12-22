@@ -19,6 +19,7 @@ export const LEGISLATION_FIELD_RULES: Record<DocumentType, LegislationFieldRule[
     { field: 'proponent', required: true },
     { field: 'committee', required: false },
     { field: 'pdpPillar', required: false },
+    { field: 'barangay', required: false },
     { field: 'dateEnactedApprovedBySP', required: false },
     { field: 'spResolutionNumber', required: false },
     { field: 'status', required: true },

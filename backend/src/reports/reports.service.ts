@@ -66,6 +66,49 @@ export class ReportsService {
     ]).exec();
   }
 
+  // Ordinances "for development" are those tagged with a PDP pillar. Counts are by series year;
+  // the frontend groups PDP items into pillars and lists every barangay, including those with none.
+  async development(year?: number) {
+    const match: any = { ...APPROVED_ONLY, documentType: DocumentType.ORDINANCE };
+    if (year) match.year = year;
+    const isDevelopment = { $gt: [{ $strLenCP: { $ifNull: ['$pdpPillar', ''] } }, 0] };
+
+    const [totals, byPdpItem, byBarangay] = await Promise.all([
+      this.docModel.aggregate([
+        { $match: match },
+        { $group: { _id: null, total: { $sum: 1 }, development: { $sum: { $cond: [isDevelopment, 1, 0] } } } },
+      ]).exec(),
+      this.docModel.aggregate([
+        { $match: { ...match, pdpPillar: { $nin: [null, ''] } } },
+        { $group: { _id: '$pdpPillar', count: { $sum: 1 } } },
+        { $sort: { count: -1 } },
+      ]).exec(),
+      this.docModel.aggregate([
+        { $match: match },
+        {
+          $group: {
+            _id: { $ifNull: ['$barangay', null] },
+            total: { $sum: 1 },
+            development: { $sum: { $cond: [isDevelopment, 1, 0] } },
+          },
+        },
+      ]).exec(),
+    ]);
+
+    return {
+      year: year ?? null,
+      total: totals[0]?.total ?? 0,
+      development: totals[0]?.development ?? 0,
+      byPdpItem: byPdpItem.map((b) => ({ name: b._id as string, count: b.count as number })),
+      byBarangay: byBarangay.map((b) => ({
+        barangay: (b._id as string | null) || null,
+        total: b.total as number,
+        development: b.development as number,
+      })),
+      generatedAt: new Date(),
+    };
+  }
+
   async byClassification() {
     return this.docModel.aggregate([
       { $match: APPROVED_ONLY },
