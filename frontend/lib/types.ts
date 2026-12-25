@@ -207,6 +207,15 @@ export interface ActivityDoc {
   createdAt?: string;
 }
 
+// A term of the Sangguniang Bayan, as GET /legislation/terms returns it (newest first).
+export interface SbTerm {
+  id: string;
+  label: string;
+  start: string;
+  end: string | null;
+  current: boolean;
+}
+
 export interface PaginatedResponse<T> {
   data: T[];
   meta: {

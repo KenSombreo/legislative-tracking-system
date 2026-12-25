@@ -1,9 +1,11 @@
 "use client";
 
 import { DocumentType, DOCUMENT_TYPE_LABELS } from "../../lib/config/legislationFields";
+import { SbTerm } from "../../lib/types";
 
 export interface LegislationFilterValues {
   year?: string;
+  term?: string;
   documentType?: DocumentType | "";
   classification?: string;
   status?: string;
@@ -17,11 +19,13 @@ export default function LegislationFilters({
   values,
   onChange,
   years,
+  terms = [],
   showTypeFilter = true,
 }: {
   values: LegislationFilterValues;
   onChange: (values: LegislationFilterValues) => void;
   years: number[];
+  terms?: SbTerm[];
   showTypeFilter?: boolean;
 }) {
   const update = (patch: Partial<LegislationFilterValues>) => onChange({ ...values, ...patch });
@@ -43,6 +47,25 @@ export default function LegislationFilters({
           ))}
         </select>
       </div>
+
+      {terms.length > 0 && (
+        <div>
+          <label className="block text-xs font-medium text-gray-500">SB term</label>
+          <select
+            value={values.term || ""}
+            onChange={(e) => update({ term: e.target.value })}
+            className="mt-1 rounded-md border border-gray-300 px-2 py-1.5 text-sm"
+          >
+            <option value="">All</option>
+            {terms.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.label}
+                {t.current ? " — current" : ""}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       {showTypeFilter && (
         <div>

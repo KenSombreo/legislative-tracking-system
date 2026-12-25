@@ -11,7 +11,7 @@ import Pagination from "../ui/Pagination";
 import ConfirmDialog from "../ui/ConfirmDialog";
 import { apiClient, ApiError } from "../../lib/api/client";
 import { hasRole } from "../../lib/auth";
-import { Legislation, PaginatedResponse } from "../../lib/types";
+import { Legislation, PaginatedResponse, SbTerm } from "../../lib/types";
 import { DocumentType } from "../../lib/config/legislationFields";
 
 export default function LegislationListPage({
@@ -32,6 +32,7 @@ export default function LegislationListPage({
   );
   const [filters, setFilters] = useState<LegislationFilterValues>({});
   const [years, setYears] = useState<number[]>([]);
+  const [terms, setTerms] = useState<SbTerm[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<Legislation | null>(null);
@@ -45,6 +46,7 @@ export default function LegislationListPage({
       params.set("limit", "20");
       if (search) params.set("search", search);
       if (filters.year) params.set("year", filters.year);
+      if (filters.term) params.set("term", filters.term);
       if (!documentTypePreset && filters.documentType) params.set("documentType", filters.documentType);
       if (filters.classification) params.set("classification", filters.classification);
       if (filters.status) params.set("status", filters.status);
@@ -64,6 +66,10 @@ export default function LegislationListPage({
 
   useEffect(() => {
     apiClient.get<number[]>("/legislation/years").then(setYears).catch(() => {});
+    apiClient.get<SbTerm[]>("/legislation/terms").then(setTerms).catch(() => {});
+  }, []);
+
+  useEffect(() => {
     load(1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search, filters]);
@@ -103,6 +109,7 @@ export default function LegislationListPage({
           values={filters}
           onChange={setFilters}
           years={years}
+          terms={terms}
           showTypeFilter={!documentTypePreset}
         />
       </div>

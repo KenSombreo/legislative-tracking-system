@@ -3,6 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { LegislativeDocument } from '../legislation/schemas/legislative-document.schema';
 import { DocumentType } from '../common/config/legislation-fields.config';
+import { termFilter, termLabel } from '../common/config/sb-terms.config';
 
 const PENDING_STATUSES = ['PENDING', 'FOR_REVIEW', 'DRAFT'];
 const APPROVED_STATUSES = ['APPROVED', 'ENACTED', 'ADOPTED'];
@@ -66,11 +67,12 @@ export class ReportsService {
     ]).exec();
   }
 
-  // Ordinances "for development" are those tagged with a PDP pillar. Counts are by series year;
+  // Ordinances "for development" are those tagged with a PDP pillar. Counts are by series year and/or SB term;
   // the frontend groups PDP items into pillars and lists every barangay, including those with none.
-  async development(year?: number) {
+  async development(year?: number, term?: string) {
     const match: any = { ...APPROVED_ONLY, documentType: DocumentType.ORDINANCE };
     if (year) match.year = year;
+    if (term) Object.assign(match, termFilter(term));
     const isDevelopment = { $gt: [{ $strLenCP: { $ifNull: ['$pdpPillar', ''] } }, 0] };
 
     const [totals, byPdpItem, byBarangay] = await Promise.all([
@@ -97,6 +99,7 @@ export class ReportsService {
 
     return {
       year: year ?? null,
+      term: term ? { id: term, label: termLabel(term) } : null,
       total: totals[0]?.total ?? 0,
       development: totals[0]?.development ?? 0,
       byPdpItem: byPdpItem.map((b) => ({ name: b._id as string, count: b.count as number })),

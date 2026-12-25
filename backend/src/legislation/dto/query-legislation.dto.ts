@@ -19,6 +19,11 @@ export class QueryLegislationDto {
   @IsOptional()
   year?: string;
 
+  // SB term id (its start year), see common/config/sb-terms.config.ts.
+  @IsString()
+  @IsOptional()
+  term?: string;
+
   @IsString()
   @IsOptional()
   classification?: string;

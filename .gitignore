@@ -8,3 +8,6 @@ backend/storage/
 legislative_tracking*.json
 *.tsbuildinfo
 .DS_Store
+
+# Archives (e.g. storage.tar made for the server)
+*.tar

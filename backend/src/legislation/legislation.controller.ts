@@ -11,6 +11,7 @@ import { UserRole } from '../users/schemas/user.schema';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { DocumentType } from '../common/config/legislation-fields.config';
 import { ApprovalStatus } from './schemas/legislative-document.schema';
+import { listTerms } from '../common/config/sb-terms.config';
 
 @Controller('legislation')
 @UseGuards(RolesGuard)
@@ -20,6 +21,12 @@ export class LegislationController {
   @Get('years')
   years() {
     return this.legislationService.distinctYears();
+  }
+
+  // Terms of the Sangguniang Bayan, newest first, for the term filter.
+  @Get('terms')
+  terms() {
+    return listTerms();
   }
 
   @Get('ordinances')

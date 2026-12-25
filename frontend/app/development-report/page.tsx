@@ -7,9 +7,11 @@ import ProtectedShell from "../../components/layout/ProtectedShell";
 import { downloadCsvRows, ReportHeader, Signatories } from "../../components/reports/ReportParts";
 import { apiClient, ApiError } from "../../lib/api/client";
 import { BARANGAYS, MUNICIPAL_WIDE, PDP_PILLAR_NAMES, pdpPillarOf } from "../../lib/config/sbOptions";
+import { SbTerm } from "../../lib/types";
 
 interface DevelopmentData {
   year: number | null;
+  term: { id: string; label: string } | null;
   total: number;
   development: number;
   byPdpItem: { name: string; count: number }[];
@@ -37,8 +39,17 @@ function pctLabel(value: number | null) {
   return value === null ? "—" : `${value.toFixed(1)}%`;
 }
 
-function periodLabel(year: number | null) {
-  return year ? `Ordinances, Series of ${year}` : "All ordinances on record";
+function periodLabel(d: Pick<DevelopmentData, "year" | "term">) {
+  const term = d.term ? `Sangguniang Bayan term ${d.term.label}` : "";
+  if (d.year) return `Ordinances, Series of ${d.year}${term ? ` · ${term}` : ""}`;
+  return term ? `Ordinances of the ${term}` : "All ordinances on record";
+}
+
+// Series years a term spans (a term's last year is shared with the next term).
+function termYears(t: SbTerm, thisYear: number) {
+  const from = parseInt(t.start, 10);
+  const to = t.end ? parseInt(t.end, 10) : Math.max(thisYear, from);
+  return Array.from({ length: to - from + 1 }, (_, i) => to - i);
 }
 
 // Pillar totals in the order of the PDP, including pillars with none; items no longer in the
@@ -69,6 +80,10 @@ export default function DevelopmentReportPage() {
   const thisYear = new Date().getFullYear();
   const [year, setYear] = useState<number>(0);
   const [years, setYears] = useState<number[]>([thisYear]);
+  const [term, setTerm] = useState<string>("");
+  const [terms, setTerms] = useState<SbTerm[]>([]);
+  const selectedTerm = terms.find((t) => t.id === term);
+  const yearOptions = selectedTerm ? termYears(selectedTerm, thisYear) : years;
   const [data, setData] = useState<DevelopmentData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -78,17 +93,28 @@ export default function DevelopmentReportPage() {
       .get<number[]>("/legislation/years")
       .then((ys) => setYears([...new Set([thisYear, ...ys])].sort((a, b) => b - a)))
       .catch(() => {});
+    apiClient.get<SbTerm[]>("/legislation/terms").then(setTerms).catch(() => {});
   }, [thisYear]);
+
+  const chooseTerm = (id: string) => {
+    setTerm(id);
+    const t = terms.find((x) => x.id === id);
+    if (t && year && !termYears(t, thisYear).includes(year)) setYear(0);
+  };
 
   useEffect(() => {
     setLoading(true);
     setError(null);
+    const params = new URLSearchParams();
+    if (year) params.set("year", String(year));
+    if (term) params.set("term", term);
+    const qs = params.toString();
     apiClient
-      .get<DevelopmentData>(`/reports/development${year ? `?year=${year}` : ""}`)
+      .get<DevelopmentData>(`/reports/development${qs ? `?${qs}` : ""}`)
       .then(setData)
       .catch((err) => setError(err instanceof ApiError ? err.message : "Failed to load report"))
       .finally(() => setLoading(false));
-  }, [year]);
+  }, [year, term]);
 
   return (
     <ProtectedShell>
@@ -100,11 +126,25 @@ export default function DevelopmentReportPage() {
           <h1 className="text-xl font-bold text-navy-900">Ordinances for development</h1>
         </div>
         <div className="flex flex-wrap items-end gap-2">
+          {terms.length > 0 && (
+            <label className="text-xs text-gray-600">
+              SB term
+              <select value={term} onChange={(e) => chooseTerm(e.target.value)} className="field-input mt-1 w-auto">
+                <option value="">All terms</option>
+                {terms.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.label}
+                    {t.current ? " — current" : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <label className="text-xs text-gray-600">
             Series of
             <select value={year} onChange={(e) => setYear(parseInt(e.target.value, 10))} className="field-input mt-1 w-auto">
-              <option value={0}>All years</option>
-              {years.map((y) => (
+              <option value={0}>{selectedTerm ? "All years of the term" : "All years"}</option>
+              {yearOptions.map((y) => (
                 <option key={y} value={y}>
                   {y}
                 </option>
@@ -130,7 +170,8 @@ export default function DevelopmentReportPage() {
       <p className="mb-4 text-xs text-gray-500 print:hidden">
         An ordinance counts as <strong>for development</strong> when it is tagged with a PDP pillar. Set the PDP pillar and the
         barangay covered on each ordinance (Edit) so it is counted in the right row. Records still waiting for admin approval
-        are left out.
+        are left out. An ordinance belongs to the SB term in which it was enacted; one with no date enacted is counted by its
+        series year.
       </p>
 
       {error && <p className="mb-3 text-sm text-red-600">{error}</p>}
@@ -154,7 +195,7 @@ function Report({ d, dim }: { d: DevelopmentData; dim: boolean }) {
     <article
       className={`mx-auto max-w-4xl rounded-lg border border-gray-200 bg-white p-8 text-navy-950 print:max-w-none print:border-0 print:p-0 ${dim ? "opacity-60" : ""}`}
     >
-      <ReportHeader title={TITLE} period={periodLabel(d.year)} />
+      <ReportHeader title={TITLE} period={periodLabel(d)} />
 
       <Section n="I" title="Municipality of Liloan">
         <div className="grid grid-cols-3 gap-3">
@@ -304,7 +345,7 @@ function downloadCsv(d: DevelopmentData) {
   const lines: (string | number)[][] = [
     ["Sangguniang Bayan ng Liloan, Southern Leyte"],
     [TITLE],
-    [periodLabel(d.year)],
+    [periodLabel(d)],
     [],
     ["Municipality of Liloan"],
     ["Ordinances", "For development", "% for development"],
@@ -321,5 +362,6 @@ function downloadCsv(d: DevelopmentData) {
     ...(notRecorded.total > 0 ? [brgy(notRecorded)] : []),
     ["Total, Municipality of Liloan", d.total, d.development, pctLabel(pct(d.development, d.total)), d.development ? "100.0%" : "—"],
   ];
-  downloadCsvRows(lines, `SB-Liloan-development-report-${d.year ? `CY${d.year}` : "all-years"}.csv`);
+  const period = [d.term ? `term-${d.term.id}` : "", d.year ? `CY${d.year}` : ""].filter(Boolean).join("-") || "all-years";
+  downloadCsvRows(lines, `SB-Liloan-development-report-${period}.csv`);
 }

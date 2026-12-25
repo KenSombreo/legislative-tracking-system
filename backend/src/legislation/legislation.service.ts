@@ -10,6 +10,7 @@ import { DocumentType, getRequiredFieldsForType } from '../common/config/legisla
 import { AuditService } from '../audit-logs/audit.service';
 import { DocumentFile } from '../documents/schemas/document-file.schema';
 import { TrackingStage } from '../common/config/tracking-stages.config';
+import { termFilter } from '../common/config/sb-terms.config';
 import { UpdateStageDto } from './dto/update-stage.dto';
 
 // What the public kiosk / QR pages may see. Leaves out remarks (often internal notes), the
@@ -204,7 +205,10 @@ export class LegislationService {
       ];
     }
 
-    if (query.progress) filter.$and = [progressFilter(query.progress)];
+    const and: any[] = [];
+    if (query.term) and.push(termFilter(query.term));
+    if (query.progress) and.push(progressFilter(query.progress));
+    if (and.length) filter.$and = and;
 
     const term = query.search?.trim();
     if (term) filter._id = { $in: await this.searchIds(term) };
